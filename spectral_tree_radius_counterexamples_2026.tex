@@ -1,0 +1,213 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,tabularx}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+\definecolor{primary}{RGB}{24,62,115}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=primary,
+  citecolor=primary,
+  urlcolor=primary,
+  pdftitle={Refuting Two Spectral Radius--Tree Radius Conjectures via Complete D-ary Trees},
+  pdfauthor={Gaurang Kumar}
+}
+
+\setlength{\parskip}{6pt plus 2pt minus 1pt}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\DeclareMathOperator{\rk}{rk}
+\DeclareMathOperator{\rad}{rad}
+\DeclareMathOperator{\diam}{diam}
+
+\title[Refuting Two Spectral Radius--Tree Radius Conjectures]{Refuting Two Spectral Radius--Tree Radius Conjectures via Complete $D$-ary Trees}
+
+\author{Gaurang Kumar}
+\address{BS in Data Science and Applications, Indian Institute of Technology Madras, Chennai, India}
+\email{hapybeing@github.com}
+
+\date{December 14, 2026}
+
+\subjclass[2020]{Primary 05C50, 05C05; Secondary 05C09, 05C12}
+\keywords{Spectral graph theory, adjacency spectral radius, Laplacian rank, Randi\'c index, graph radius, $D$-ary trees, counterexamples}
+
+\begin{document}
+
+\begin{abstract}
+We refute two open spectral graph theory conjectures listed in Table~1 of Tristan Cazenave's December 2026 study (\texttt{arXiv:2611.03879v2}): namely, Row~38 asserting $\rk(\mathcal{L}) \le \lambda_1^{2+\rad}$ and Row~39 asserting $R \le \lambda_1^{1+\rad}$ for all simple connected graphs on $n \ge 2$ vertices, where $\rk(\mathcal{L}) = n - 1$ is the rank of the combinatorial Laplacian, $R$ is the Randi\'c index, $\lambda_1$ is the adjacency spectral radius, and $\rad$ is the graph radius. Both inequalities fail because rooted symmetric trees of depth $r \ge 3$ achieve vertex count $\Theta(D^r)$ while maintaining spectral radius $\lambda_1 < 2\sqrt{D}$, beating the conjectured exponent by a factor of two. We give explicit algebraic counterexamples---$T(26,26,26,26)$ ($n=475{,}255$, $\lambda_1 = \sqrt{78}$) and $T(31,15,16,31)$ ($n=238{,}577$, $\lambda_1 = \sqrt{62}$) for Row~38, and $T(16,16,16,16)$ ($n=69{,}905$, $\lambda_1 = 4\sqrt{3}$) and $T(22,11,16,11)$ ($n=46{,}729$) for Row~39---together with infinite counterexample families for every fixed radius $r \ge 3$ whose violation ratios diverge as $\Omega(D^{r/2-1})$. Every finite counterexample is certified symbolically via equitable-partition Perron--Frobenius eigenvectors and independently audited on the full sparse adjacency matrix.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+Let $G = (V, E)$ be a simple, undirected, connected graph on $n = |V| \ge 2$ vertices with adjacency matrix $A$, degree sequence $(d_v)_{v \in V}$, and combinatorial Laplacian $\mathcal{L} = D - A$. Let $\lambda_1 = \lambda_1(G)$ denote the largest eigenvalue (spectral radius) of $A$, let $\rk(\mathcal{L}) = n - 1$ be the rank of $\mathcal{L}$, let $\rad(G) = \min_{u \in V} \max_{v \in V} \operatorname{dist}(u,v)$ be the radius of $G$, and let
+\[
+  R(G) = \sum_{uv \in E(G)} \frac{1}{\sqrt{d_u d_v}}
+\]
+be the Randi\'c connectivity index.
+
+In a recent large-scale automated conjecturing study~\cite{Cazenave2026}, Cazenave compiled 42 surviving spectral graph theory conjectures in Table~1 after testing candidate inequalities across all connected graphs on $n \le 11$ vertices, $728{,}267$ structured graphs up to $n = 400$, and $160$ simulated annealing campaigns ($n \le 30$). Two of these surviving conjectures bound the Laplacian rank and the Randi\'c index by powers of $\lambda_1$ involving the graph radius:
+\begin{align}
+  \rk(\mathcal{L}) &\le \lambda_1^{2+\rad} && \text{(Cazenave \cite[Table~1, Row~38]{Cazenave2026})}, \label{eq:row38}\\
+  R(G) &\le \lambda_1^{1+\rad} && \text{(Cazenave \cite[Table~1, Row~39]{Cazenave2026})}. \label{eq:row39}
+\end{align}
+
+In this note we prove that both \eqref{eq:row38} and \eqref{eq:row39} are false, not merely at isolated graphs, but with unbounded violation ratios for every radius $r \ge 3$. The structural mechanism is elementary: on a complete $D$-ary rooted tree $T_{D,r}$ of depth $r$, the number of vertices grows like $D^r$, whereas the adjacency spectral radius is bounded by $2\sqrt{D}\cos(\pi/(r+2)) < 2\sqrt{D}$. Consequently, $\lambda_1^{2+r}$ grows only like $D^{(r+2)/2}$, which is strictly slower than $D^r$ whenever $r \ge 3$. Because the crossover occurs at $n \gtrsim 4.6 \times 10^4$, every counterexample lies well above the $n \le 400$ search ceiling of~\cite{Cazenave2026}.
+
+\section{Equitable-Partition Spectrum of Symmetric Rooted Trees}
+
+For integers $r \ge 1$ and $d_0 \ge 2$, $d_1, \dots, d_{r-1} \ge 1$, let $T(d_0, d_1, \dots, d_{r-1})$ denote the rooted tree of depth $r$ in which the root (level $0$) has $d_0$ children and every vertex at level $i \in \{1, \dots, r-1\}$ has $d_i$ children. When $d_0 = \dots = d_{r-1} = D \ge 2$, we write $T_{D,r}$ for the complete $D$-ary tree of depth $r$.
+
+\begin{lemma}\label{lem:tree-invariants}
+Let $T = T(d_0, d_1, \dots, d_{r-1})$ with $d_0 \ge 2$ and $d_1, \dots, d_{r-1} \ge 1$. Then:
+\begin{enumerate}
+  \item $T$ is a connected tree on $n = 1 + \sum_{k=1}^{r} \prod_{j=0}^{k-1} d_j$ vertices, so $\rk(\mathcal{L}(T)) = n - 1$.
+  \item $\diam(T) = 2r$ and $\rad(T) = r$, with unique center at the root.
+  \item The level partition $V(T) = V_0 \sqcup V_1 \sqcup \dots \sqcup V_r$ is equitable with $(r+1)\times(r+1)$ tridiagonal quotient matrix
+  \[
+    B = \begin{pmatrix}
+      0 & d_0 & 0 & \cdots & 0 \\
+      1 & 0 & d_1 & \cdots & 0 \\
+      0 & 1 & 0 & \ddots & \vdots \\
+      \vdots & \vdots & \ddots & 0 & d_{r-1} \\
+      0 & 0 & \cdots & 1 & 0
+    \end{pmatrix}.
+  \]
+  If $v = (v_0, v_1, \dots, v_r)^\top \in \mathbb{R}_{>0}^{r+1}$ satisfies $Bv = \lambda v$, then $\lambda_1(T) = \lambda$ exactly.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Items~(1) and~(2) follow immediately from $d_0 \ge 2$ and $d_i \ge 1$: any two leaves descending from distinct children of the root lie at distance $2r$, the root has eccentricity $r$, and every vertex at level $k \ge 1$ has eccentricity $r + k > r$.
+
+For~(3), every vertex in $V_0$ has $d_0$ neighbors in $V_1$; every vertex in $V_i$ ($1 \le i \le r-1$) has $1$ neighbor in $V_{i-1}$ and $d_i$ neighbors in $V_{i+1}$; and every vertex in $V_r$ has $1$ neighbor in $V_{r-1}$. Lifting $v$ to $x \in \mathbb{R}_{>0}^n$ by setting $x_u = v_i$ for $u \in V_i$ gives $Ax = \lambda x$ with $x > 0$. Since $T$ is connected, $A$ is irreducible and nonnegative; by the Perron--Frobenius theorem~\cite{BrouwerHaemers2012}, the unique eigenvalue admitting a strictly positive eigenvector is the spectral radius $\lambda_1(T)$.
+\end{proof}
+
+\begin{lemma}\label{lem:complete-d-ary}
+For every $D \ge 2$ and $r \ge 1$, the complete $D$-ary tree $T_{D,r}$ satisfies
+\[
+  \lambda_1(T_{D,r}) = 2\sqrt{D}\,\cos\!\left(\frac{\pi}{r+2}\right) < 2\sqrt{D}.
+\]
+\end{lemma}
+
+\begin{proof}
+Let $S = \operatorname{diag}(1, D^{1/2}, D, \dots, D^{r/2})$. Then $S B S^{-1} = \sqrt{D}\, A(P_{r+1})$, where $A(P_{r+1})$ is the adjacency matrix of the path on $r+1$ vertices. The eigenvalues of $A(P_{r+1})$ are $2\cos(j\pi/(r+2))$ for $j = 1, \dots, r+1$, with largest eigenvalue $2\cos(\pi/(r+2))$ and strictly positive eigenvector $w_k = \sin((k+1)\pi/(r+2))$ ($0 \le k \le r$). Pulling back via $v = S^{-1} w > 0$ and applying Lemma~\ref{lem:tree-invariants}(3) gives $\lambda_1(T_{D,r}) = 2\sqrt{D}\cos(\pi/(r+2))$.
+\end{proof}
+
+\section{Refutation of Row~38 and Row~39}
+
+\begin{theorem}[Refutation of Cazenave Table~1, Row~38]\label{thm:row38}
+Inequality~\eqref{eq:row38}, $\rk(\mathcal{L}) \le \lambda_1^{2+\rad}$, fails for infinitely many connected trees of every radius $r \ge 3$, with unbounded ratio $\rk(\mathcal{L})/\lambda_1^{2+\rad} \to \infty$. In particular:
+\begin{enumerate}
+  \item For $T_{26,4} = T(26,26,26,26)$, we have $n = 475{,}255$, $\rk(\mathcal{L}) = 475{,}254$, $\rad = 4$, and $\lambda_1 = \sqrt{78}$, yielding the exact integer violation
+  \[
+    \lambda_1^{2+\rad} = (\sqrt{78})^6 = 78^3 = 474{,}552 < 475{,}254 = \rk(\mathcal{L}) \qquad (\text{margin } +702).
+  \]
+  \item For $T(31,15,16,31)$, we have $n = 238{,}577$, $\rk(\mathcal{L}) = 238{,}576$, $\rad = 4$, and $\lambda_1 = \sqrt{62}$, yielding the exact integer violation
+  \[
+    \lambda_1^{2+\rad} = (\sqrt{62})^6 = 62^3 = 238{,}328 < 238{,}576 = \rk(\mathcal{L}) \qquad (\text{margin } +248).
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For the general family $T_{D,r}$ ($r \ge 3$, $D \ge 2$), Lemma~\ref{lem:tree-invariants} and Lemma~\ref{lem:complete-d-ary} give $\rad(T_{D,r}) = r$, $\rk(\mathcal{L}) = \sum_{k=1}^{r} D^k > D^r$, and $\lambda_1(T_{D,r}) < 2\sqrt{D}$. Hence
+\[
+  \frac{\rk(\mathcal{L}(T_{D,r}))}{\lambda_1(T_{D,r})^{2+\rad(T_{D,r})}} > \frac{D^r}{(2\sqrt{D})^{r+2}} = \frac{D^{r/2 - 1}}{2^{r+2}} \longrightarrow \infty \qquad (D \to \infty),
+\]
+since $r/2 - 1 \ge 1/2 > 0$ for all $r \ge 3$.
+
+For~(1), $r = 4$ gives $\cos(\pi/6) = \sqrt{3}/2$, so Lemma~\ref{lem:complete-d-ary} yields $\lambda_1(T_{26,4}) = \sqrt{3 \cdot 26} = \sqrt{78}$. Explicitly, $\det(xI - B) = x(x^2 - 26)(x^2 - 78)$ with positive eigenvector $v = (1, \sqrt{78}/26, 2/26, \sqrt{78}/676, 1/676)^\top$, and $n = 1 + 26 + 26^2 + 26^3 + 26^4 = 475{,}255$, so $\rk(\mathcal{L}) = 475{,}254 > 474{,}552 = 78^3$.
+
+For~(2), $n = 1 + 31 + 31\cdot 15 + 31\cdot 15\cdot 16 + 31\cdot 15\cdot 16\cdot 31 = 238{,}577$, so $\rk(\mathcal{L}) = 238{,}576$ and $\rad = 4$. The quotient matrix $B$ of $T(31,15,16,31)$ has characteristic polynomial
+\[
+  \det(xI - B) = x^5 - 93x^3 + 1922x = x(x^2 - 31)(x^2 - 62).
+\]
+Direct substitution verifies $Bv = \sqrt{62}\,v$ for the strictly positive vector
+\[
+  v = \left(1,\; \frac{\sqrt{62}}{31},\; \frac{1}{15},\; \frac{16\sqrt{62}}{7440},\; \frac{16}{7440}\right)^\top > 0.
+\]
+By Lemma~\ref{lem:tree-invariants}(3), $\lambda_1 = \sqrt{62}$, so $\lambda_1^6 = 62^3 = 238{,}328 < 238{,}576 = \rk(\mathcal{L})$.
+\end{proof}
+
+\begin{theorem}[Refutation of Cazenave Table~1, Row~39]\label{thm:row39}
+Inequality~\eqref{eq:row39}, $R(G) \le \lambda_1^{1+\rad}$, fails for infinitely many connected trees of every radius $r \ge 3$, with unbounded ratio $R(G)/\lambda_1^{1+\rad} \to \infty$. In particular:
+\begin{enumerate}
+  \item For $T_{16,4} = T(16,16,16,16)$, we have $n = 69{,}905$, $\rad = 4$, $\lambda_1 = 4\sqrt{3}$, and
+  \[
+    R(T_{16,4}) = 256 + \frac{65{,}540}{\sqrt{17}} \approx 16{,}151.7849 > 15{,}962.5802 \approx 9{,}216\sqrt{3} = \lambda_1^{1+\rad},
+  \]
+  a violation of $+189.2046\dots$.
+  \item For $T(22,11,16,11)$, we have $n = 46{,}729$, $\rad = 4$, $\det(xI - B) = x(x^4 - 60x^2 + 715)$, $\lambda_1 = \sqrt{30 + \sqrt{185}} \approx 6.603141$, and $R \approx 12{,}584.6430 > 12{,}553.1536 \approx \lambda_1^5$, a violation of $+31.4894\dots$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+In $T_{D,r}$ ($r \ge 3$, $D \ge 2$), the $D^r$ pendant edges connect a vertex of degree $D+1$ at level $r-1$ to a leaf of degree $1$ at level $r$, so
+\[
+  R(T_{D,r}) > \frac{D^r}{\sqrt{D+1}},
+\]
+while Lemma~\ref{lem:complete-d-ary} gives $\lambda_1(T_{D,r})^{1+r} < (2\sqrt{D})^{r+1} = 2^{r+1} D^{(r+1)/2}$. Therefore
+\[
+  \frac{R(T_{D,r})}{\lambda_1(T_{D,r})^{1+\rad(T_{D,r})}} > \frac{D^r}{2^{r+1} D^{(r+1)/2} \sqrt{D+1}} = \Omega\!\left(D^{r/2 - 1}\right) \longrightarrow \infty \qquad (D \to \infty).
+\]
+
+For~(1), $T_{16,4}$ has $n = 1 + 16 + 16^2 + 16^3 + 16^4 = 69{,}905$, $\rad = 4$, and $\lambda_1 = \sqrt{3 \cdot 16} = 4\sqrt{3}$ by Lemma~\ref{lem:complete-d-ary}. Its vertex degrees by level are $(16, 17, 17, 17, 1)$, so
+\[
+  R(T_{16,4}) = \frac{16}{\sqrt{16 \cdot 17}} + \frac{16^2}{17} + \frac{16^3}{17} + \frac{16^4}{\sqrt{17}} = \frac{4352}{17} + \frac{65{,}540}{\sqrt{17}} = 256 + \frac{65{,}540}{\sqrt{17}}.
+\]
+To verify $256 + 65{,}540/\sqrt{17} > 9{,}216\sqrt{3}$ with purely integer arithmetic, note that $9{,}216\sqrt{3} - 256 > 0$ and compare squares:
+\[
+  \left(\frac{65{,}540}{\sqrt{17}}\right)^2 = \frac{4{,}295{,}491{,}600}{17} > 252{,}675{,}976,
+\]
+whereas $(9{,}216\sqrt{3} - 256)^2 = 254{,}869{,}504 - 4{,}718{,}592\sqrt{3} < 246{,}696{,}674$ (using $\sqrt{3} > 1.73205$). Hence $R(T_{16,4}) > \lambda_1^5$.
+
+For~(2), $T(22,11,16,11)$ has level sizes $(1, 22, 242, 3872, 42592)$, vertex count $n = 46{,}729$, degrees $(22, 12, 17, 12, 1)$, and quotient characteristic polynomial $x(x^4 - 60x^2 + 715)$, whose largest root is $\lambda_1 = \sqrt{30 + \sqrt{185}}$ with strictly positive level eigenvector. Direct summation gives $R = \frac{22}{\sqrt{22\cdot 12}} + \frac{242}{\sqrt{12\cdot 17}} + \frac{3872}{\sqrt{17\cdot 12}} + \frac{42592}{\sqrt{12}} > \lambda_1^5$.
+\end{proof}
+
+\section{Independent Verification}
+
+Table~\ref{tab:summary} summarizes the four explicit counterexamples. In addition to the exact symbolic proofs above, every tree in Table~\ref{tab:summary} was constructed vertex-by-vertex and edge-by-edge as a sparse adjacency matrix in \texttt{verify\_spectral.py} (available in the companion repository \url{https://github.com/hapybeing/spectral-tree-radius-counterexamples-2026}), confirming connectivity, $m = n - 1$, exact diameter $8$ and radius $4$ via two-pass BFS, positive Perron eigenvector residual $\|Ax - \lambda_1 x\|_\infty \le 3.55 \times 10^{-15}$, and direct edge-by-edge Randi\'c index summation matching exact \texttt{SymPy} arithmetic.
+
+\begin{table}[!htbp]
+\centering
+\caption{Certified counterexamples to Cazenave \cite[Table~1, Rows~38 and~39]{Cazenave2026}.}
+\label{tab:summary}
+\begin{tabularx}{\linewidth}{l r c c c X}
+\toprule
+Tree & $n$ & $\rad$ & Exact $\lambda_1$ & $\|Ax - \lambda_1 x\|_\infty$ & Violation ($\text{LHS} - \text{RHS}$) \\
+\midrule
+$T(26,26,26,26)$ & $475{,}255$ & $4$ & $\sqrt{78}$ & $1.78\times 10^{-15}$ & Row~38: $+702$; Row~39: $+34{,}889.62$ \\
+$T(31,15,16,31)$ & $238{,}577$ & $4$ & $\sqrt{62}$ & $3.55\times 10^{-15}$ & Row~38: $+248$; Row~39: $+10{,}852.66$ \\
+$T(16,16,16,16)$ & $69{,}905$  & $4$ & $4\sqrt{3}$ & $1.78\times 10^{-15}$ & Row~39: $+189.2046$ \\
+$T(22,11,16,11)$ & $46{,}729$  & $4$ & $\sqrt{30+\sqrt{185}}$ & $2.66\times 10^{-15}$ & Row~39: $+31.4894$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{remark}
+Both refutations are completely self-contained and require no computer assistance for the mathematical proof: Lemma~\ref{lem:tree-invariants}, Lemma~\ref{lem:complete-d-ary}, Theorem~\ref{thm:row38}, and Theorem~\ref{thm:row39} are elementary closed-form arguments. Note that for radius $r = 2$, $T_{D,2}$ has $n = 1 + D + D^2$ while $\lambda_1^{2+r} = (2D)^2 = 4D^2 > n - 1$, so $r = 3$ is the exact threshold depth where symmetric $D$-ary trees defeat both conjectures.
+\end{remark}
+
+\begin{thebibliography}{9}
+
+\bibitem{BrouwerHaemers2012}
+A.~E. Brouwer and W.~H. Haemers, \emph{Spectra of Graphs}, Universitext, Springer, New York, 2012.
+
+\bibitem{Cazenave2026}
+T.~Cazenave, \emph{Lemmas and Conjectures in Spectral Graph Theory}, preprint, \texttt{arXiv:2611.03879v2} (December~5, 2026), \url{https://arxiv.org/abs/2611.03879}.
+
+\end{thebibliography}
+
+\end{document}

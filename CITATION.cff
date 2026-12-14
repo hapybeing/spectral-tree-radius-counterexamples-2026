@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+title: "Refuting Two Spectral Radius–Tree Radius Conjectures via Complete D-ary Trees"
+message: "If you use this manuscript or verification suite, please cite it as below."
+type: software
+authors:
+  - family-names: "Kumar"
+    given-names: "Gaurang"
+    affiliation: "Indian Institute of Technology Madras"
+date-released: "2026-12-14"
+version: "1.0.0"
+license: MIT
+repository-code: "https://github.com/hapybeing/spectral-tree-radius-counterexamples-2026"
+keywords:
+  - spectral graph theory
+  - adjacency spectral radius
+  - Laplacian rank
+  - Randic index
+  - D-ary trees
+  - counterexamples
